@@ -1,0 +1,8 @@
+# Independent application repositories
+/fitapp-frontend/
+/fitapp-backend/
+
+# Workspace state (.state/) and .pi/ are intentionally tracked.
+.DS_Store
+*.log
+.env
