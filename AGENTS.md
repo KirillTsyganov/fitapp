@@ -7,6 +7,9 @@ Use `git -C fitapp-frontend ...` or `git -C fitapp-backend ...` for app changes.
 
 `docs/api-contract.md` is the workspace API contract; update it when backend routes or schemas change. The implementation and schemas in the backend are authoritative for runtime behavior.
 
+## Commit and push
+Once requested work is complete and appropriately tested, commit and push the intended changes in each affected repository (`fitapp/`, `fitapp-frontend/`, and/or `fitapp-backend/`) without asking for confirmation. Check each repository's status and avoid including unrelated changes. These repos are independent: push each changed repo separately. Report what was tested and any limitations. Do not force-push or overwrite remote work without specific approval; if tests fail or a normal push is rejected, report the issue rather than claiming completion.
+
 ## Development and tests
 - Frontend, from `fitapp-frontend/`: `npm install`, `npm run dev`, `npm test`, `npm run build`. Vite proxies `/api` to `http://localhost:5000`.
 - Backend, from `fitapp-backend/`: create a local environment with `python3 -m venv .venv`, activate it with `. .venv/bin/activate`, and install dependencies with `pip install -r requirements.txt`. Run `python api/index.py` and test with `python -m unittest discover -s tests`. Configure `DATABASE_URL` and other credentials as needed to run the server; see `docs/api-contract.md`.

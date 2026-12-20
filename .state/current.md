@@ -7,6 +7,8 @@ Parent converted into a workspace-glue repository with independent application r
 - Removed the parent submodule links while preserving the existing worktrees and Git histories as `fitapp-frontend/` and `fitapp-backend/`.
 - Added workspace instructions, API contract summary, ignore rules and bootstrap script.
 - Checked local authentication: mocked Google callback and token validation, plus frontend signed-out and callback routing, passed.
+- Added Pi session workflow notes in `docs/pi-session-workflow.md`.
+- Documented automatic commit and push after testing for each affected repository.
 
 ## Next Task
 
