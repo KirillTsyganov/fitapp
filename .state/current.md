@@ -1,6 +1,6 @@
 ## Current Milestone
 
-Convert the parent into a workspace-glue repository with independent application repositories.
+Parent converted into a workspace-glue repository with independent application repositories.
 
 ## Done
 
@@ -9,7 +9,7 @@ Convert the parent into a workspace-glue repository with independent application
 
 ## Next Task
 
-Review and push the parent conversion when ready. Keep application changes in their own repositories.
+Take the next requested task. Keep application changes in their own repositories.
 
 ## Active Blockers / Open Questions
 
@@ -18,6 +18,6 @@ Review and push the parent conversion when ready. Keep application changes in th
 
 ## Uncommitted / In-Flight Files
 
-- Parent: conversion is committed locally; check `git status` for subsequent changes.
+- Parent: check `git status` for subsequent changes.
 - Frontend: none at conversion.
 - Backend: none at conversion.
