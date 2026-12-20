@@ -5,4 +5,12 @@
 # Workspace state (.state/) and .pi/ are intentionally tracked.
 .DS_Store
 *.log
+*.tmp
+*.swp
 .env
+.env.*
+*.db
+*.sqlite
+*.sqlite3
+auth.json
+mcp-auth.json

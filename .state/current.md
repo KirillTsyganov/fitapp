@@ -6,6 +6,7 @@ Parent converted into a workspace-glue repository with independent application r
 
 - Removed the parent submodule links while preserving the existing worktrees and Git histories as `fitapp-frontend/` and `fitapp-backend/`.
 - Added workspace instructions, API contract summary, ignore rules and bootstrap script.
+- Checked local authentication: mocked Google callback and token validation, plus frontend signed-out and callback routing, passed.
 
 ## Next Task
 
@@ -14,7 +15,7 @@ Take the next requested task. Keep application changes in their own repositories
 ## Active Blockers / Open Questions
 
 - Backend is Flask, not FastAPI; create a local virtual environment as described in `AGENTS.md`.
-- Live deployment and login/AI flow have not been verified after recent app changes.
+- A real Google sign-in and AI flow on the deployed app remain unverified; the local authentication checks used mocks.
 
 ## Uncommitted / In-Flight Files
 
