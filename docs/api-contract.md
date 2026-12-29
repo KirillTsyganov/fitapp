@@ -19,6 +19,10 @@ The chat and flow endpoints share per-user and app-wide usage caps (`api/usage.p
 
 Flow records include `id`, `name`, `target_focus`, `duration_minutes`, `routine_data`, `customization`, `customization_version`, and `created_at`. Routine blocks contain exercises with sets, reps/duration, timing, and `primary_areas`/`secondary_areas` (values in `api/body_areas.py`). Customization permits sets, reps/duration and active seconds. Consult Pydantic schemas for constraints; validation errors generally return 422.
 
+`animation_slug` is one of the values in `api/animations.py` or null; unknown values are read as null.
+
+- `POST /api/animation-gaps`: `flow_id` and `exercises` (original `block:index` identifiers) the app could not illustrate. Stores each exercise name once per user, with details taken from the saved flow, and ignores unknown identifiers. Returns 204; 404 for an unknown flow.
+
 ## Workouts
 
 - `POST /api/workouts`: `client_id` (unique per workout, makes retries safe), `flow_id`, `elapsed_seconds` (real time, without pauses or skipped parts) and `sets_completed` (`{"block:index": sets}`, original identifiers). Works for finished and partial workouts. Returns 201, or 200 with the first record when repeated; 404 for an unknown flow; 422 when no set was done. The server takes exercises and body areas from the stored flow. History is kept when a flow is deleted.
