@@ -1,7 +1,13 @@
 # Workspace guide
 
 ## Repositories
-`fitapp/` tracks workspace glue only. `fitapp-frontend/` (Vue 3, JavaScript, CSS) and `fitapp-backend/` (Python Flask, SQLAlchemy, configured database URL) are independent Git repositories ignored by the parent. The backend uses PostgreSQL configuration in deployment and SQLite in tests; it is not FastAPI.
+`fitapp/` tracks workspace glue only. `fitapp-frontend/` (Vue 3, JavaScript, CSS) and `fitapp-backend/` (Python Flask, SQLAlchemy, configured database URL) are independent Git repositories ignored by the parent. The backend uses PostgreSQL configuration in deployment and SQLite in tests; it is not FastAPI. Both deploy to Vercel.
+
+Key places:
+- Backend: routes and inline startup migrations in `api/index.py` (no migration tool; `create_all` does not alter existing tables), tables in `api/models.py`, validation in `api/schemas.py`, AI prompts, generation and safety rules in `coach/`.
+- Frontend: screens in `src/views/`, shared API state in `src/composables/`, timing, customization and pose logic in `src/utils/` (tests in `__tests__/`).
+
+Keep in sync across repos: workout timing (`coach/rules.py` `total_seconds` and `TRANSITION_BUFFER_SECONDS` with `src/utils/flowSteps.js`), block names (`api/schemas.py`, `coach/rules.py`, `flowSteps.js`), and animation slugs (`coach/prompts.py` with `src/assets/poses/poseLibrary.json`). Coach requests must finish within the 60s `maxDuration` in the backend `vercel.json`; see `coach/config.py`.
 
 Use `git -C fitapp-frontend ...` or `git -C fitapp-backend ...` for app changes. Parent `git diff` and `git commit` do not include application changes. When searching, provide explicit paths, e.g. `rg 'pattern' fitapp-frontend/` or `rg 'pattern' fitapp-backend/`.
 
@@ -12,7 +18,7 @@ Once requested work is complete and appropriately tested, commit and push the in
 
 ## Development and tests
 - Frontend, from `fitapp-frontend/`: `npm install`, `npm run dev`, `npm test`, `npm run build`. Vite proxies `/api` to `http://localhost:5000`.
-- Backend, from `fitapp-backend/`: create a local environment with `python3 -m venv .venv`, activate it with `. .venv/bin/activate`, and install dependencies with `pip install -r requirements.txt`. Run `python api/index.py` and test with `python -m unittest discover -s tests`. Configure `DATABASE_URL` and other credentials as needed to run the server; see `docs/api-contract.md`.
+- Backend, from `fitapp-backend/`: create a local environment with `python3 -m venv .venv`, activate it with `. .venv/bin/activate`, and install dependencies with `pip install -r requirements.txt`. Run `python api/index.py` and test with `python -m unittest discover -s tests` (or `.venv/bin/python -m unittest discover -s tests` without activating; system Python lacks the dependencies). A startup `near "EXISTS"` message under SQLite is expected: the inline migrations are PostgreSQL-only, so tests do not cover them. Configure `DATABASE_URL` and other credentials as needed to run the server; see `docs/api-contract.md`.
 
 ## Handoff
 Read `.state/current.md` at session start. Update it before concluding a session or running `/new`, but do not automatically commit or push routine handoff updates; be selective about sharing them. The file is tracked, so preserve any local changes and never put secrets in it.
