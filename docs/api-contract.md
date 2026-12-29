@@ -8,7 +8,7 @@ Local server: `http://localhost:5000`; routes begin with `/api`. Vite proxies `/
 
 ## Coach and flows
 
-- `POST /api/coach/chat`: message, optional history and context; returns coach response. Nothing is saved. On-topic replies should name a routine (`flow_name`, `target_focus`, `estimated_total_minutes`), with `blocks` only when one was requested; off-topic replies have an empty `target_focus`. Coach failures return 502 with `error`.
+- `POST /api/coach/chat`: message, optional history and context; returns coach response. Nothing is saved. On-topic replies should name a routine (`flow_name`, `target_focus`, `estimated_total_minutes`), with `blocks` only when one was requested; off-topic replies have an empty `target_focus`. For a new routine the coach normally checks in first (no `blocks`) and builds after the answer; `quick_replies` (optional list of strings) holds tappable answers to its question. Coach failures return 502 with `error`.
 - `POST /api/coach/flow`: focus, optional duration (5-90 min, a guide; the coach chooses when omitted) and context; generates and saves a flow (201). `duration_minutes` in the result is the routine's real length.
 - `POST /api/coach/flows`: `{"routine": <chat response with blocks>}` saves a routine unchanged (201), without AI use: one the coach wrote in chat, or a single exercise entered by hand (`rpe` optional).
 - `GET /api/coach/flows`: lists the authenticated user's flows; stored flows that do not match the current schema are left out.
