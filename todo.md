@@ -1,3 +1,5 @@
 # Feature requests and ideas
 
-- [ ] **Start and track a single exercise** — Allow an exercise to come from the AI coach or be entered manually. Consider whether backend exercise tracking needs to be redesigned to support standalone exercises.
+- [x] **Start and track a single exercise** — From the AI coach (ask for just one exercise) or entered by hand (My Flows, "+ Exercise"). Saved as a one-exercise flow, so it is tracked like any other.
+- [ ] **"How hard was it?" after a workout** — Effort and any pain, so the coach can judge load, not only set counts. Do this before reminders.
+- [ ] **Reminders about neglected areas** — First inside the app, then notifications.

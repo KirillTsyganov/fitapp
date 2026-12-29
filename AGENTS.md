@@ -7,7 +7,7 @@ Key places:
 - Backend: routes and inline startup migrations in `api/index.py` (no migration tool; `create_all` does not alter existing tables), tables in `api/models.py`, validation in `api/schemas.py`, workout history in `api/workouts.py` (body areas in `api/body_areas.py`), AI usage caps in `api/usage.py`, AI prompts, generation and safety rules in `coach/`.
 - Frontend: screens in `src/views/`, shared API state in `src/composables/`, timing, customization and pose logic in `src/utils/` (tests in `__tests__/`).
 
-Keep in sync across repos: workout timing (`coach/rules.py` `total_seconds` and `TRANSITION_BUFFER_SECONDS` with `src/utils/flowSteps.js`), block names (`api/schemas.py`, `coach/rules.py`, `flowSteps.js`), body areas (`api/body_areas.py` with `src/types/coach.ts`), and animation slugs (`coach/prompts.py` with `src/assets/poses/poseLibrary.json`). Coach requests must finish within the 60s `maxDuration` in the backend `vercel.json`; see `coach/config.py`.
+Keep in sync across repos: workout timing (`coach/rules.py` `total_seconds` and `TRANSITION_BUFFER_SECONDS` with `src/utils/flowSteps.js`), block names (`api/schemas.py`, `coach/rules.py`, `flowSteps.js`), body areas (`api/body_areas.py` with `src/utils/bodyAreas.js` and `src/types/coach.ts`), and animation slugs (`coach/prompts.py` with `src/assets/poses/poseLibrary.json`). Coach requests must finish within the 60s `maxDuration` in the backend `vercel.json`; see `coach/config.py`.
 
 Use `git -C fitapp-frontend ...` or `git -C fitapp-backend ...` for app changes. Parent `git diff` and `git commit` do not include application changes. When searching, provide explicit paths, e.g. `rg 'pattern' fitapp-frontend/` or `rg 'pattern' fitapp-backend/`.
 
