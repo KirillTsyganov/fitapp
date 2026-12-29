@@ -4,23 +4,20 @@ Working summary; update when backend routes or schemas change. See `fitapp-backe
 
 ## Base URL and auth
 
-Local server: `http://localhost:5000`; routes begin with `/api`. Vite proxies `/api` to it. Google OAuth starts at `GET /api/auth/google`; its callback redirects to `/auth/callback` on the frontend with a JWT (7-day expiry) in the URL fragment, or to `/login?error=google` if sign-in is cancelled, fails or the email is unverified. Authenticated API calls use `Authorization: Bearer <JWT>`. `GET /api/auth/me` returns the current user; `GET /api/auth/logout` is a no-op: JWTs are stateless, so the client signs out by dropping its token. Configure `DATABASE_URL`, Google OAuth credentials, JWT/session secrets and `FRONTEND_URL`; coach generation also needs `OPENAI_API_KEY`.
+Local server: `http://localhost:5000`; routes begin with `/api`. Vite proxies `/api` to it. Google OAuth starts at `GET /api/auth/google`; its callback redirects to `/auth/callback` on the frontend with a JWT (7-day expiry) in the URL fragment, or to `/login?error=google` if sign-in is cancelled, fails or the email is unverified. Authenticated API calls use `Authorization: Bearer <JWT>`. `GET /api/auth/me` returns the current user. JWTs are stateless: the client signs out by dropping its token. `GET /api/auth/dev` signs in a local test user; it exists only with SQLite, off Vercel and with `DEV_LOGIN=1`. Deployments need `DATABASE_URL`, Google OAuth credentials, `JWT_SECRET_KEY`, `SECRET_KEY` and `FRONTEND_URL` (localhost needs none of them; see `fitapp-backend/README.md`); coach generation also needs `OPENAI_API_KEY`.
 
 ## Coach and flows
 
-- `POST /api/coach/chat`: message, optional history and context; returns coach response. Nothing is saved. Coach failures return 502 with `error`.
+- `POST /api/coach/chat`: message, optional history and context; returns coach response. Nothing is saved. On-topic replies should name a routine (`flow_name`, `target_focus`, `estimated_total_minutes`), with `blocks` only when one was requested; off-topic replies have an empty `target_focus`. Coach failures return 502 with `error`.
 - `POST /api/coach/flow`: focus, duration and optional context; generates and saves a flow (201).
 - `GET /api/coach/flows`: lists the authenticated user's flows.
 - `PUT /api/coach/flows/<id>/customization`: saves user order and exercise overrides separately from `routine_data`; send `version`, `blocks` (original `block:index` identifiers) and `edits` keyed by identifier. Returns updated flow; stale version returns 409.
 - `DELETE /api/coach/flows/<id>`: deletes the owner's flow (204).
 
+The chat and flow endpoints share per-user and app-wide usage caps (`api/usage.py`). A reached cap returns 429 with `error`, `retry_after_seconds` and a `Retry-After` header.
+
 Flow records include `id`, `name`, `target_focus`, `duration_minutes`, `routine_data`, `customization`, `customization_version`, and `created_at`. Routine blocks contain exercises with sets, reps/duration and optional timing. Customization permits sets, reps/duration and active seconds. Consult Pydantic schemas for constraints; validation errors generally return 422.
 
-## Legacy tracking
+## Retired
 
-- `POST /api/users`
-- `GET /api/sessions/today`, `GET /api/sessions`, `POST /api/sessions`, `DELETE /api/sessions/<id>`
-- `POST /api/sessions/<id>/sets`, `POST /api/sessions/<id>/rounds`
-- `GET|PUT /api/users/<id>/settings`, `GET /api/users/<id>/stats`
-
-The current frontend calls none of these endpoints. Stored sets still feed the coach's fatigue context (`coach/memory.py`). `POST /api/users` is unauthenticated. Check the implementation for authorization and payloads before changing them.
+The pushup/lunge tracker endpoints (`/api/users*`, `/api/sessions*`) and `/api/auth/logout` were removed; the frontend no longer used them. Stored `workout_sessions` and `pushup_sets` rows remain and still feed the coach's context (`coach/memory.py`).
