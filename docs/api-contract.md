@@ -11,13 +11,13 @@ Local server: `http://localhost:5000`; routes begin with `/api`. Vite proxies `/
 - `POST /api/coach/chat`: message, optional history and context; returns coach response. Nothing is saved. On-topic replies should name a routine (`flow_name`, `target_focus`, `estimated_total_minutes`), with `blocks` only when one was requested; off-topic replies have an empty `target_focus`. Coach failures return 502 with `error`.
 - `POST /api/coach/flow`: focus, optional duration (5-90 min, a guide; the coach chooses when omitted) and context; generates and saves a flow (201). `duration_minutes` in the result is the routine's real length.
 - `POST /api/coach/flows`: `{"routine": <chat response with blocks>}` saves a routine unchanged (201), without AI use: one the coach wrote in chat, or a single exercise entered by hand (`rpe` optional).
-- `GET /api/coach/flows`: lists the authenticated user's flows.
+- `GET /api/coach/flows`: lists the authenticated user's flows; stored flows that do not match the current schema are left out.
 - `PUT /api/coach/flows/<id>/customization`: saves user order and exercise overrides separately from `routine_data`; send `version`, `blocks` (original `block:index` identifiers) and `edits` keyed by identifier. Returns updated flow; stale version returns 409.
 - `DELETE /api/coach/flows/<id>`: deletes the owner's flow (204).
 
 The chat and flow endpoints share per-user and app-wide usage caps (`api/usage.py`). A reached cap returns 429 with `error`, `retry_after_seconds` and a `Retry-After` header.
 
-Flow records include `id`, `name`, `target_focus`, `duration_minutes`, `routine_data`, `customization`, `customization_version`, and `created_at`. Routine blocks contain exercises with sets, reps/duration, optional timing, and `primary_areas`/`secondary_areas` (values in `api/body_areas.py`; null in older flows). Customization permits sets, reps/duration and active seconds. Consult Pydantic schemas for constraints; validation errors generally return 422.
+Flow records include `id`, `name`, `target_focus`, `duration_minutes`, `routine_data`, `customization`, `customization_version`, and `created_at`. Routine blocks contain exercises with sets, reps/duration, timing, and `primary_areas`/`secondary_areas` (values in `api/body_areas.py`). Customization permits sets, reps/duration and active seconds. Consult Pydantic schemas for constraints; validation errors generally return 422.
 
 ## Workouts
 
@@ -25,7 +25,3 @@ Flow records include `id`, `name`, `target_focus`, `duration_minutes`, `routine_
 - `POST /api/activities`: training done outside the app. `client_id`, `name`, `modality`, `minutes` (1-600), `primary_areas` (at least one), optional `secondary_areas`, `sets` (otherwise estimated at one per 5 minutes, up to 12) and `performed_at` (with time zone, within the last year). Returns 201, or 200 when repeated.
 - `DELETE /api/workouts/<id>`: removes any entry from the user's history (204).
 - `GET /api/body`: sessions and minutes for 7 and 28 days, sets per body area, `low_attention` areas (once `balance_known`), and the 20 latest entries. It is the same summary the coach receives.
-
-## Retired
-
-The pushup/lunge tracker endpoints (`/api/users*`, `/api/sessions*`) and `/api/auth/logout` were removed. Their tables may still exist in older databases but nothing reads them.
