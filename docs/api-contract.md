@@ -8,14 +8,16 @@ Local server: `http://localhost:5000`; routes begin with `/api`. Vite proxies `/
 
 ## Coach and flows
 
-- `POST /api/coach/chat`: message, optional history and context; returns coach response. Nothing is saved. On-topic replies should name a routine (`flow_name`, `target_focus`, `estimated_total_minutes`), with `blocks` only when one was requested; off-topic replies have an empty `target_focus`. For a new routine the coach normally checks in first (no `blocks`) and builds after the answer; `quick_replies` (optional list of strings) holds tappable answers to its question. Coach failures return 502 with `error`.
-- `POST /api/coach/flow`: focus, optional duration (5-90 min, a guide; the coach chooses when omitted) and context; generates and saves a flow (201). `duration_minutes` in the result is the routine's real length.
-- `POST /api/coach/flows`: `{"routine": <chat response with blocks>}` saves a routine unchanged (201), without AI use: one the coach wrote in chat, or a single exercise entered by hand (`rpe` optional).
+- `POST /api/coach/chat`: `message` and optional `conversation_id` (omit it to start a new chat). The server keeps the history. Returns `conversation` (`id`, `title`, `updated_at`) and `message` (`id`, `role`, `content`, `flow`). The coach asks what it needs, lists exercises, and creates and saves the flow itself once the user agrees; `flow` is then the flow record, otherwise null. The server rejects a flow when no exercises were listed since the previous one. Changes make a new flow and never edit an existing one. 404 for an unknown chat; coach failures return 502 with `error` and store nothing.
+- `GET /api/coach/conversations`: the user's chats, most recently used first.
+- `GET /api/coach/conversations/<id>`: one chat with all `messages`. `flow` is null when the flow was deleted.
+- `DELETE /api/coach/conversations/<id>`: deletes a chat (204). Flows created in it stay.
+- `POST /api/coach/flows`: `{"routine": <routine with blocks>}` saves a finished routine unchanged (201), without AI use, such as an exercise entered by hand (`rpe` optional).
 - `GET /api/coach/flows`: lists the authenticated user's flows; stored flows that do not match the current schema are left out.
 - `PUT /api/coach/flows/<id>/customization`: saves user order and exercise overrides separately from `routine_data`; send `version`, `blocks` (original `block:index` identifiers) and `edits` keyed by identifier. Returns updated flow; stale version returns 409.
 - `DELETE /api/coach/flows/<id>`: deletes the owner's flow (204).
 
-The chat and flow endpoints share per-user and app-wide usage caps (`api/usage.py`). A reached cap returns 429 with `error`, `retry_after_seconds` and a `Retry-After` header.
+The chat endpoint has per-user and app-wide usage caps (`api/usage.py`). A reached cap returns 429 with `error`, `retry_after_seconds` and a `Retry-After` header.
 
 Flow records include `id`, `name`, `target_focus`, `duration_minutes`, `routine_data`, `customization`, `customization_version`, and `created_at`. Routine blocks contain exercises with sets, reps/duration, timing, and `primary_areas`/`secondary_areas` (values in `api/body_areas.py`). Customization permits sets, reps/duration and active seconds. Consult Pydantic schemas for constraints; validation errors generally return 422.
 
